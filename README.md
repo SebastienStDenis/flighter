@@ -381,6 +381,25 @@ there, and still has no service worker. `tailscale serve reset` undoes all of it
 To give Flighter a device and a certificate of its own instead of the host's, run the
 sidecar in the stack: `examples/tailscale/` is a working example.
 
+```sh
+cd examples/tailscale
+cp .env.example .env
+$EDITOR .env
+docker compose up -d
+```
+
+`.env` needs two values:
+
+- `TS_AUTHKEY`: an auth key from the
+  [Keys page of the admin console](https://login.tailscale.com/admin/settings/keys).
+  Without one the sidecar waits only about a minute for its sign-in link to be approved,
+  then restarts with a new link, and the old one no longer works.
+- `WATCHTOWER_HTTP_API_TOKEN`: any long random string.
+
+Once the device appears on the
+[Machines page](https://login.tailscale.com/admin/machines), disable its key expiry, or
+it drops off the tailnet when the key runs out.
+
 ### Running from a checkout
 
 ```sh
