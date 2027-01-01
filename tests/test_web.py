@@ -928,17 +928,19 @@ def test_a_time_brought_forward_is_green(
 def test_each_end_of_a_red_eye_names_its_own_day(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Leaves Saturday evening, lands Sunday morning: one heading cannot say both."""
-    overnight = booking(
-        scheduled_departure_utc=datetime(2026, 9, 12, 22, 40, tzinfo=UTC),
-        scheduled_arrival_utc=datetime(2026, 9, 13, 9, 25, tzinfo=UTC),
+    """Leaves one evening, lands the next morning: one heading cannot say both."""
+    departs = DEPARTURE.replace(hour=22)
+    lands = departs + timedelta(hours=10, minutes=45)
+    show(
+        monkeypatch,
+        booking(scheduled_departure_utc=departs, scheduled_arrival_utc=lands),
+        None,
     )
-    show(monkeypatch, overnight, None)
 
     for path in ("/", "/f/1"):
         body = client.get(path).text
-        assert "Sat 12 Sep" in body
-        assert "Sun 13 Sep" in body
+        assert day_of(departs, "America/Toronto") in body
+        assert day_of(lands, "Europe/London") in body
 
 
 def test_a_delay_past_midnight_names_only_the_day_it_now_leaves(

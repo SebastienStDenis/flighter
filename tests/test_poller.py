@@ -231,7 +231,7 @@ FLIGHT: dict[str, Any] = {
     "cancelled": False,
     "diverted": False,
     "gate_origin": "B22",
-    "scheduled_out": "2026-09-12T14:00:00Z",
+    "scheduled_out": (datetime.now(UTC) + timedelta(hours=2)).isoformat(),
 }
 
 
